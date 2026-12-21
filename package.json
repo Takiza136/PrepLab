@@ -1,0 +1,21 @@
+{
+  "name": "preplab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "100% client-side Dataset X-Ray & Preprocessing Studio (CSV/TSV/XLSX) with anomaly highlighting, IQR outlier detection, undoable pipeline recipes, IndexedDB history, and Python pandas code generation.",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "keywords": [
+    "dataset-preprocessing",
+    "data-cleaning",
+    "csv",
+    "excel",
+    "outlier-detection",
+    "pandas-codegen",
+    "data-quality"
+  ],
+  "author": "Taqiyuddin Dzaky",
+  "license": "MIT"
+}
