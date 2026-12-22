@@ -127,7 +127,6 @@ export function App() {
   ];
 
   const activeTabIndex = tabs.findIndex((item) => item.id === activeTab);
-  const activeTabMeta = tabs[activeTabIndex] || tabs[0];
   const prevTabMeta = activeTabIndex > 0 ? tabs[activeTabIndex - 1] : null;
   const nextTabMeta = activeTabIndex < tabs.length - 1 ? tabs[activeTabIndex + 1] : null;
 
@@ -145,6 +144,8 @@ export function App() {
         theme={theme}
         onToggleTheme={toggleTheme}
         hasDataset={Boolean(dataset)}
+        backLabel={backButtonLabel}
+        onStepBack={handleStepBack}
         onResetDataset={handleReset}
         t={t}
       />
@@ -165,10 +166,6 @@ export function App() {
               dataset={dataset}
               profile={profile}
               t={t}
-              activeTabLabel={activeTabMeta.label}
-              backLabel={backButtonLabel}
-              onStepBack={handleStepBack}
-              onGoUpload={handleReset}
               onSheetChange={handleSheetChange}
               isSwitchingSheet={isSwitchingSheet}
             />
@@ -206,14 +203,16 @@ export function App() {
               </nav>
 
               <div className="hidden items-center gap-1.5 pb-1.5 sm:flex">
-                <button
-                  type="button"
-                  onClick={() => (prevTabMeta ? handleSelectTab(prevTabMeta.id) : handleReset())}
-                  className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
-                >
-                  <ArrowLeft className="h-3 w-3" />
-                  <span>{prevTabMeta ? t.actions.prevStep : t.actions.breadcrumbUpload}</span>
-                </button>
+                {prevTabMeta && (
+                  <button
+                    type="button"
+                    onClick={() => handleSelectTab(prevTabMeta.id)}
+                    className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 text-[11px] font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+                  >
+                    <ArrowLeft className="h-3 w-3" />
+                    <span>{t.actions.prevStep}</span>
+                  </button>
+                )}
                 {nextTabMeta && (
                   <button
                     type="button"

@@ -1,4 +1,4 @@
-import { ArrowLeft, CheckCircle2, ChevronRight, FileSpreadsheet, Layers } from 'lucide-react';
+import { CheckCircle2, FileSpreadsheet, Layers } from 'lucide-react';
 import type { DatasetProfile } from '../../lib/profiler.d.mts';
 import type { CopyDictionary } from '../i18n/copy.ts';
 import { formatBytes, type LoadedDataset } from '../utils/fileLoader.ts';
@@ -7,10 +7,6 @@ interface HealthSummaryProps {
   dataset: LoadedDataset;
   profile: DatasetProfile;
   t: CopyDictionary;
-  activeTabLabel: string;
-  backLabel: string;
-  onStepBack: () => void;
-  onGoUpload: () => void;
   onSheetChange?: (sheetName: string) => void;
   isSwitchingSheet?: boolean;
 }
@@ -58,10 +54,6 @@ export function HealthSummary({
   dataset,
   profile,
   t,
-  activeTabLabel,
-  backLabel,
-  onStepBack,
-  onGoUpload,
   onSheetChange,
   isSwitchingSheet = false,
 }: HealthSummaryProps) {
@@ -117,37 +109,15 @@ export function HealthSummary({
 
   return (
     <section className="space-y-4">
-      {/* Step-Back & Breadcrumb Bar */}
+      {/* Dataset File Metadata Strip */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
-          <button
-            type="button"
-            onClick={onStepBack}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)]"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>{backLabel}</span>
-          </button>
-
-          <nav
-            aria-label="Breadcrumb"
-            className="flex flex-wrap items-center gap-1.5 text-xs text-[var(--text-muted)]"
-          >
-            <button
-              type="button"
-              onClick={onGoUpload}
-              className="cursor-pointer transition-colors hover:text-[var(--text-primary)]"
-            >
-              {t.actions.breadcrumbUpload}
-            </button>
-            <ChevronRight className="h-3.5 w-3.5 opacity-60" />
-            <span className="inline-flex items-center gap-1.5 font-mono font-medium text-[var(--text-primary)]">
-              <FileSpreadsheet className="h-3.5 w-3.5 text-[var(--text-secondary)]" />
+          <div className="flex items-center gap-2">
+            <FileSpreadsheet className="h-4 w-4 text-[var(--text-secondary)]" />
+            <h1 className="font-mono text-base font-semibold text-[var(--text-primary)]">
               {dataset.fileName}
-            </span>
-            <ChevronRight className="hidden h-3.5 w-3.5 opacity-60 sm:inline" />
-            <span className="hidden text-[var(--text-secondary)] sm:inline">{activeTabLabel}</span>
-          </nav>
+            </h1>
+          </div>
 
           <span className="rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)]">
             {dataset.source === 'sample' ? t.summary.meta.sampleTag : t.summary.meta.uploadedTag}

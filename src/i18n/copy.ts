@@ -14,7 +14,6 @@ export interface CopyDictionary {
     newDataset: string;
     back: string;
     backToUpload: string;
-    breadcrumbUpload: string;
     prevStep: string;
     nextStep: string;
     switchThemeLight: string;
@@ -166,7 +165,6 @@ export const COPY: Record<Lang, CopyDictionary> = {
       newDataset: 'Load another file',
       back: 'Back',
       backToUpload: 'Back to Upload',
-      breadcrumbUpload: 'Upload',
       prevStep: 'Prev',
       nextStep: 'Next',
       switchThemeLight: 'Switch to light mode',
@@ -336,7 +334,6 @@ export const COPY: Record<Lang, CopyDictionary> = {
       newDataset: 'Ganti file lain',
       back: 'Kembali',
       backToUpload: 'Kembali ke Upload',
-      breadcrumbUpload: 'Upload',
       prevStep: 'Sebelumnya',
       nextStep: 'Lanjut',
       switchThemeLight: 'Ganti ke mode terang',

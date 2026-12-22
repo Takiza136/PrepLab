@@ -1,4 +1,4 @@
-import { Moon, ShieldCheck, Sun, Upload } from 'lucide-react';
+import { ArrowLeft, Moon, ShieldCheck, Sun, Upload } from 'lucide-react';
 import { PrepLabLogo } from './PrepLabLogo.tsx';
 import type { CopyDictionary, Lang } from '../i18n/copy.ts';
 import type { ThemeMode } from '../hooks/useTheme.ts';
@@ -9,6 +9,8 @@ interface TopBarProps {
   theme: ThemeMode;
   onToggleTheme: () => void;
   hasDataset: boolean;
+  backLabel: string;
+  onStepBack: () => void;
   onResetDataset: () => void;
   t: CopyDictionary;
 }
@@ -19,12 +21,27 @@ export function TopBar({
   theme,
   onToggleTheme,
   hasDataset,
+  backLabel,
+  onStepBack,
   onResetDataset,
   t,
 }: TopBarProps) {
   return (
     <header className="sticky top-0 z-30 border-b border-[var(--border-subtle)] bg-[#F7F7F5]/90 backdrop-blur-md dark:bg-[#141517]/90">
-      <div className="mx-auto flex h-14 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
+      <div className="relative flex h-14 w-full items-center">
+        {hasDataset && (
+          <button
+            type="button"
+            onClick={onStepBack}
+            title={backLabel}
+            aria-label={backLabel}
+            className="ml-3 inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-zinc-600 transition-colors hover:bg-black/5 hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-white/10 dark:hover:text-zinc-100 sm:ml-4 min-[1420px]:absolute min-[1420px]:left-4 min-[1420px]:ml-0"
+          >
+            <ArrowLeft className="h-5 w-5" strokeWidth={2} />
+          </button>
+        )}
+
+        <div className="mx-auto flex h-14 w-full max-w-7xl items-center justify-between gap-3 px-4 sm:px-6">
         <div className="flex min-w-0 items-center gap-3">
           <button
             type="button"
@@ -102,6 +119,7 @@ export function TopBar({
           >
             {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </button>
+        </div>
         </div>
       </div>
     </header>
