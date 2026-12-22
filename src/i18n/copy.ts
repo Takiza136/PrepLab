@@ -12,6 +12,11 @@ export interface CopyDictionary {
   };
   actions: {
     newDataset: string;
+    back: string;
+    backToUpload: string;
+    breadcrumbUpload: string;
+    prevStep: string;
+    nextStep: string;
     switchThemeLight: string;
     switchThemeDark: string;
     chooseFile: string;
@@ -159,6 +164,11 @@ export const COPY: Record<Lang, CopyDictionary> = {
     },
     actions: {
       newDataset: 'Load another file',
+      back: 'Back',
+      backToUpload: 'Back to Upload',
+      breadcrumbUpload: 'Upload',
+      prevStep: 'Prev',
+      nextStep: 'Next',
       switchThemeLight: 'Switch to light mode',
       switchThemeDark: 'Switch to dark mode',
       chooseFile: 'Browse file',
@@ -324,6 +334,11 @@ export const COPY: Record<Lang, CopyDictionary> = {
     },
     actions: {
       newDataset: 'Ganti file lain',
+      back: 'Kembali',
+      backToUpload: 'Kembali ke Upload',
+      breadcrumbUpload: 'Upload',
+      prevStep: 'Sebelumnya',
+      nextStep: 'Lanjut',
       switchThemeLight: 'Ganti ke mode terang',
       switchThemeDark: 'Ganti ke mode gelap',
       chooseFile: 'Pilih file',
