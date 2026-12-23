@@ -133,7 +133,56 @@ export interface CopyDictionary {
       statQ3: string;
       statMax: string;
       statStd: string;
+      inspectInGrid: string;
     };
+  };
+  xray: {
+    sectionTitle: string;
+    sectionSubtitle: string;
+    searchPlaceholder: string;
+    allColumnsOption: string;
+    columnFilterLabel: string;
+    rowsPerPageLabel: string;
+    highlightToggle: string;
+    filters: {
+      all: string;
+      issues: string;
+      missing: string;
+      outlier: string;
+      zeroNeg: string;
+      mismatch: string;
+      duplicate: string;
+    };
+    badges: {
+      missing: string;
+      outlier: string;
+      zero: string;
+      negative: string;
+      mismatch: string;
+      duplicate: string;
+      emptyBlank: string;
+    };
+    inspector: {
+      rowLabel: string;
+      rawValueLabel: string;
+      issuesLabel: string;
+      cleanCell: string;
+      duplicateOfRow: (originRow: number) => string;
+      iqrRangeNote: (lower: string, upper: string) => string;
+      whitespaceNote: string;
+      hintClickCell: string;
+      closeAria: string;
+    };
+    pagination: {
+      showing: (from: number, to: number, filtered: number, total: number) => string;
+      pageOf: (page: number, totalPages: number) => string;
+      prev: string;
+      next: string;
+    };
+    emptyState: string;
+    sortAscTitle: string;
+    sortDescTitle: string;
+    sortClearTitle: string;
   };
   comingSoon: {
     xrayTitle: string;
@@ -301,7 +350,60 @@ export const COPY: Record<Lang, CopyDictionary> = {
         statQ3: 'Q3',
         statMax: 'Max',
         statStd: 'Std',
+        inspectInGrid: 'Inspect in X-Ray Grid',
       },
+    },
+    xray: {
+      sectionTitle: 'Interactive X-Ray Data Grid',
+      sectionSubtitle:
+        'Click any cell to inspect exact raw values, anomaly flags, and Tukey IQR 1.5x statistical fences.',
+      searchPlaceholder: 'Search rows or values...',
+      allColumnsOption: 'All columns',
+      columnFilterLabel: 'Column',
+      rowsPerPageLabel: 'Rows',
+      highlightToggle: 'X-Ray highlights',
+      filters: {
+        all: 'All rows',
+        issues: 'Issues only',
+        missing: 'Missing',
+        outlier: 'Outliers',
+        zeroNeg: 'Zeros / Neg',
+        mismatch: 'Mismatch',
+        duplicate: 'Duplicates',
+      },
+      badges: {
+        missing: 'NULL',
+        outlier: 'OUTLIER',
+        zero: 'ZERO',
+        negative: 'NEG',
+        mismatch: 'TYPE',
+        duplicate: 'DUP',
+        emptyBlank: 'empty',
+      },
+      inspector: {
+        rowLabel: 'Row',
+        rawValueLabel: 'Raw value',
+        issuesLabel: 'Diagnostics',
+        cleanCell: 'Clean cell — no anomalies flagged.',
+        duplicateOfRow: (originRow) => `Exact duplicate of Row #${originRow}`,
+        iqrRangeNote: (lower, upper) => `Outside IQR 1.5x fence [${lower}, ${upper}]`,
+        whitespaceNote: 'Contains leading/trailing or repeated spaces',
+        hintClickCell: 'Tip: click any highlighted cell to inspect its exact raw value and statistical fence.',
+        closeAria: 'Close cell inspector',
+      },
+      pagination: {
+        showing: (from, to, filtered, total) =>
+          filtered === total
+            ? `Showing ${from}–${to} of ${total.toLocaleString()} rows`
+            : `Showing ${from}–${to} of ${filtered.toLocaleString()} matching (${total.toLocaleString()} total)`,
+        pageOf: (page, totalPages) => `Page ${page} / ${totalPages}`,
+        prev: 'Prev',
+        next: 'Next',
+      },
+      emptyState: 'No rows match your active filter or search query.',
+      sortAscTitle: 'Sort ascending',
+      sortDescTitle: 'Sort descending',
+      sortClearTitle: 'Reset sort order',
     },
     comingSoon: {
       xrayTitle: 'Interactive X-Ray Data Grid — Coming in PR #3',
@@ -470,7 +572,60 @@ export const COPY: Record<Lang, CopyDictionary> = {
         statQ3: 'Q3',
         statMax: 'Maks',
         statStd: 'Std',
+        inspectInGrid: 'Cek di Tabel X-Ray',
       },
+    },
+    xray: {
+      sectionTitle: 'Tabel Data X-Ray Interaktif',
+      sectionSubtitle:
+        'Klik sel mana saja untuk memeriksa nilai mentah, jenis anomali, dan batas statistik IQR 1.5x.',
+      searchPlaceholder: 'Cari baris atau isi sel...',
+      allColumnsOption: 'Semua kolom',
+      columnFilterLabel: 'Kolom',
+      rowsPerPageLabel: 'Baris',
+      highlightToggle: 'Sorotan X-Ray',
+      filters: {
+        all: 'Semua baris',
+        issues: 'Bermasalah',
+        missing: 'Kosong',
+        outlier: 'Outlier',
+        zeroNeg: '0 / Negatif',
+        mismatch: 'Tipe Salah',
+        duplicate: 'Duplikat',
+      },
+      badges: {
+        missing: 'NULL',
+        outlier: 'OUTLIER',
+        zero: 'ZERO',
+        negative: 'NEG',
+        mismatch: 'TIPE',
+        duplicate: 'DUP',
+        emptyBlank: 'kosong',
+      },
+      inspector: {
+        rowLabel: 'Baris',
+        rawValueLabel: 'Nilai mentah',
+        issuesLabel: 'Diagnosa',
+        cleanCell: 'Sel bersih — tidak ada anomali terdeteksi.',
+        duplicateOfRow: (originRow) => `Duplikat persis dari Baris #${originRow}`,
+        iqrRangeNote: (lower, upper) => `Di luar batas IQR 1.5x [${lower}, ${upper}]`,
+        whitespaceNote: 'Mengandung spasi awal/akhir atau spasi ganda',
+        hintClickCell: 'Tip: klik sel yang tersorot untuk melihat nilai mentah dan batas statistiknya.',
+        closeAria: 'Tutup inspektor sel',
+      },
+      pagination: {
+        showing: (from, to, filtered, total) =>
+          filtered === total
+            ? `Menampilkan ${from}–${to} dari ${total.toLocaleString()} baris`
+            : `Menampilkan ${from}–${to} dari ${filtered.toLocaleString()} cocok (${total.toLocaleString()} total)`,
+        pageOf: (page, totalPages) => `Hal ${page} / ${totalPages}`,
+        prev: 'Sebelumnya',
+        next: 'Berikutnya',
+      },
+      emptyState: 'Tidak ada baris yang cocok dengan filter atau pencarian aktif.',
+      sortAscTitle: 'Urutkan naik',
+      sortDescTitle: 'Urutkan turun',
+      sortClearTitle: 'Kembalikan urutan asli',
     },
     comingSoon: {
       xrayTitle: 'Tabel Data X-Ray Interaktif — Hadir di PR #3',

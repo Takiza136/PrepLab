@@ -23,6 +23,7 @@ import { TopBar } from './components/TopBar.tsx';
 import { UploadStage } from './components/UploadStage.tsx';
 import { HealthSummary } from './components/HealthSummary.tsx';
 import { ColumnProfiler } from './components/ColumnProfiler.tsx';
+import { XRayGrid, type XRayRowFilter } from './components/XRayGrid.tsx';
 
 type WorkspaceTab = 'profiler' | 'xray' | 'pipeline' | 'export';
 
@@ -34,6 +35,11 @@ export function App() {
   const [dataset, setDataset] = useState<LoadedDataset | null>(null);
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('profiler');
   const [tabHistory, setTabHistory] = useState<WorkspaceTab[]>([]);
+  const [xrayFilterRequest, setXrayFilterRequest] = useState<{
+    filter: XRayRowFilter;
+    columnIndex: number | null;
+    version: number;
+  }>({ filter: 'all', columnIndex: null, version: 0 });
   const [isLoading, setIsLoading] = useState(false);
   const [isSwitchingSheet, setIsSwitchingSheet] = useState(false);
   const [errorCode, setErrorCode] = useState<FileLoadError['code'] | null>(null);
@@ -51,6 +57,7 @@ export function App() {
       setDataset(loaded);
       setActiveTab('profiler');
       setTabHistory([]);
+      setXrayFilterRequest((prev) => ({ filter: 'all', columnIndex: null, version: prev.version + 1 }));
     } catch (err) {
       if (err instanceof FileLoadError) {
         setErrorCode(err.code);
@@ -111,6 +118,15 @@ export function App() {
     handleReset();
   };
 
+  const handleInspectColumnInGrid = (colIndex: number, filter: XRayRowFilter) => {
+    setXrayFilterRequest((prev) => ({
+      filter,
+      columnIndex: colIndex,
+      version: prev.version + 1,
+    }));
+    handleSelectTab('xray');
+  };
+
   const errorMessage = errorCode ? t.upload.errors[errorCode] : null;
 
   const tabs: Array<{
@@ -121,7 +137,7 @@ export function App() {
     ready: boolean;
   }> = [
     { id: 'profiler', step: '01', label: t.nav.profiler, icon: BarChart3, ready: true },
-    { id: 'xray', step: '02', label: t.nav.xrayGrid, icon: Table2, ready: false },
+    { id: 'xray', step: '02', label: t.nav.xrayGrid, icon: Table2, ready: true },
     { id: 'pipeline', step: '03', label: t.nav.pipeline, icon: SlidersHorizontal, ready: false },
     { id: 'export', step: '04', label: t.nav.export, icon: Download, ready: false },
   ];
@@ -231,15 +247,19 @@ export function App() {
                 columns={profile.columns}
                 rowCount={profile.rowCount}
                 t={t}
+                onInspectColumn={handleInspectColumnInGrid}
               />
             )}
 
             {activeTab === 'xray' && (
-              <RoadmapCard
-                title={t.comingSoon.xrayTitle}
-                desc={t.comingSoon.xrayDesc}
-                backLabel={t.comingSoon.backToProfiler}
-                onBack={() => handleSelectTab('profiler')}
+              <XRayGrid
+                columns={dataset.columns}
+                rows={dataset.rows}
+                profile={profile}
+                t={t}
+                initialFilter={xrayFilterRequest.filter}
+                initialColumnIndex={xrayFilterRequest.columnIndex}
+                filterRequestVersion={xrayFilterRequest.version}
               />
             )}
 
