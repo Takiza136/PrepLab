@@ -2,11 +2,13 @@ import { useMemo, useState } from 'react';
 import { Check, Search } from 'lucide-react';
 import type { ColumnProfile, InferredColumnType } from '../../lib/profiler.d.mts';
 import type { CopyDictionary } from '../i18n/copy.ts';
+import type { XRayRowFilter } from './XRayGrid.tsx';
 
 interface ColumnProfilerProps {
   columns: ColumnProfile[];
   rowCount: number;
   t: CopyDictionary;
+  onInspectColumn?: (colIndex: number, filter: XRayRowFilter) => void;
 }
 
 type ColumnFilter = 'all' | 'issues' | 'numeric' | 'categorical' | 'date';
@@ -49,7 +51,12 @@ function getTypePillClass(type: InferredColumnType): string {
   }
 }
 
-export function ColumnProfiler({ columns, rowCount, t }: ColumnProfilerProps) {
+export function ColumnProfiler({
+  columns,
+  rowCount,
+  t,
+  onInspectColumn,
+}: ColumnProfilerProps) {
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<ColumnFilter>('all');
   const [sortBy, setSortBy] = useState<SortOption>('original');
@@ -191,7 +198,13 @@ export function ColumnProfiler({ columns, rowCount, t }: ColumnProfilerProps) {
       ) : (
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {filteredColumns.map((col) => (
-            <ColumnCard key={`${col.index}-${col.name}`} col={col} rowCount={rowCount} t={t} />
+            <ColumnCard
+              key={`${col.index}-${col.name}`}
+              col={col}
+              rowCount={rowCount}
+              t={t}
+              onInspectColumn={onInspectColumn}
+            />
           ))}
         </div>
       )}
@@ -203,9 +216,10 @@ interface ColumnCardProps {
   col: ColumnProfile;
   rowCount: number;
   t: CopyDictionary;
+  onInspectColumn?: (colIndex: number, filter: XRayRowFilter) => void;
 }
 
-function ColumnCard({ col, rowCount, t }: ColumnCardProps) {
+function ColumnCard({ col, rowCount, t, onInspectColumn }: ColumnCardProps) {
   const filledPercent = Math.max(0, Math.min(100, Number((100 - col.missingPercent).toFixed(1))));
   const hasAnomalies =
     col.missingCount > 0 ||
@@ -287,6 +301,8 @@ function ColumnCard({ col, rowCount, t }: ColumnCardProps) {
               label={t.profiler.card.missing}
               value={`${col.missingCount} (${col.missingPercent}%)`}
               tone="rose"
+              title={t.profiler.card.inspectInGrid}
+              onClick={onInspectColumn ? () => onInspectColumn(col.index, 'missing') : undefined}
             />
           )}
           {col.outlierCount > 0 && (
@@ -294,6 +310,8 @@ function ColumnCard({ col, rowCount, t }: ColumnCardProps) {
               label={t.profiler.card.outliers}
               value={String(col.outlierCount)}
               tone="violet"
+              title={t.profiler.card.inspectInGrid}
+              onClick={onInspectColumn ? () => onInspectColumn(col.index, 'outlier') : undefined}
             />
           )}
           {col.zeroCount > 0 && (
@@ -301,6 +319,8 @@ function ColumnCard({ col, rowCount, t }: ColumnCardProps) {
               label={t.profiler.card.zeros}
               value={String(col.zeroCount)}
               tone="amber"
+              title={t.profiler.card.inspectInGrid}
+              onClick={onInspectColumn ? () => onInspectColumn(col.index, 'zeroNeg') : undefined}
             />
           )}
           {col.negativeCount > 0 && (
@@ -308,6 +328,8 @@ function ColumnCard({ col, rowCount, t }: ColumnCardProps) {
               label={t.profiler.card.negatives}
               value={String(col.negativeCount)}
               tone="amber"
+              title={t.profiler.card.inspectInGrid}
+              onClick={onInspectColumn ? () => onInspectColumn(col.index, 'zeroNeg') : undefined}
             />
           )}
           {col.typeMismatchCount > 0 && (
@@ -315,6 +337,8 @@ function ColumnCard({ col, rowCount, t }: ColumnCardProps) {
               label={t.profiler.card.mismatch}
               value={String(col.typeMismatchCount)}
               tone="orange"
+              title={t.profiler.card.inspectInGrid}
+              onClick={onInspectColumn ? () => onInspectColumn(col.index, 'mismatch') : undefined}
             />
           )}
           {col.whitespaceCount > 0 && (
@@ -350,10 +374,14 @@ function IssueChip({
   label,
   value,
   tone,
+  title,
+  onClick,
 }: {
   label: string;
   value: string;
   tone: 'rose' | 'violet' | 'amber' | 'orange' | 'teal' | 'neutral';
+  title?: string;
+  onClick?: () => void;
 }) {
   const toneClasses: Record<typeof tone, string> = {
     rose: 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300',
@@ -368,10 +396,24 @@ function IssueChip({
       'border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-[var(--text-secondary)]',
   };
 
+  const baseClass = `inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium tabular-nums ${toneClasses[tone]}`;
+
+  if (onClick) {
+    return (
+      <button
+        type="button"
+        onClick={onClick}
+        title={title}
+        className={`${baseClass} cursor-pointer transition-opacity hover:opacity-80`}
+      >
+        <span>{label}</span>
+        <span className="font-mono font-semibold">{value}</span>
+      </button>
+    );
+  }
+
   return (
-    <span
-      className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium tabular-nums ${toneClasses[tone]}`}
-    >
+    <span className={baseClass}>
       <span>{label}</span>
       <span className="font-mono font-semibold">{value}</span>
     </span>
