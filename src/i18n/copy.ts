@@ -80,6 +80,10 @@ export interface CopyDictionary {
       sheet: string;
       sampleTag: string;
       uploadedTag: string;
+      viewCleaned: string;
+      viewRaw: string;
+      pipelineActiveBadge: (activeCount: number) => string;
+      beforeScoreLabel: (beforeScore: number) => string;
     };
   };
   profiler: {
@@ -183,6 +187,100 @@ export interface CopyDictionary {
     sortAscTitle: string;
     sortDescTitle: string;
     sortClearTitle: string;
+  };
+  pipeline: {
+    sectionTitle: string;
+    sectionSubtitle: string;
+    composerTitle: string;
+    groupCleaning: string;
+    groupMl: string;
+    operationLabel: string;
+    targetColumnLabel: string;
+    allColumnsOption: string;
+    strategyLabel: string;
+    customValueLabel: string;
+    customValuePlaceholder: string;
+    iqrFactorLabel: string;
+    maxCategoriesLabel: string;
+    selectColumnsHint: string;
+    subsetOptionalHint: string;
+    noNumericColumns: string;
+    noCategoricalColumns: string;
+    addStepCta: string;
+    suggestionsTitle: string;
+    suggestionsEmpty: string;
+    recipeTitle: string;
+    stepCountLabel: (active: number, total: number) => string;
+    undoBtn: string;
+    clearAllBtn: string;
+    emptyRecipeTitle: string;
+    emptyRecipeHint: string;
+    previewInXRay: string;
+    beforeAfterTitle: string;
+    metricScore: string;
+    metricRows: string;
+    metricCols: string;
+    metricMissing: string;
+    metricOutliers: string;
+    metricZeroNeg: string;
+    metricDuplicates: string;
+    stepPaused: string;
+    stepNoChange: string;
+    impactCells: (n: number) => string;
+    impactRowsRemoved: (n: number) => string;
+    impactColsAdded: (n: number) => string;
+    impactColsRemoved: (n: number) => string;
+    toggleEnableAria: string;
+    togglePauseAria: string;
+    moveUpAria: string;
+    moveDownAria: string;
+    removeStepAria: string;
+    operations: {
+      drop_duplicates: string;
+      handle_missing: string;
+      handle_outliers: string;
+      handle_zeros_negatives: string;
+      clean_text_types: string;
+      drop_columns: string;
+      scale_numeric: string;
+      encode_categorical: string;
+    };
+    strategies: {
+      drop_rows: string;
+      fill_mean: string;
+      fill_median: string;
+      fill_mode: string;
+      fill_custom: string;
+      cap_iqr: string;
+      flag_column: string;
+      abs_negative: string;
+      replace_zero_median: string;
+      replace_zero_null: string;
+      drop_negative_rows: string;
+      drop_zero_rows: string;
+      trim_whitespace: string;
+      parse_currency_numeric: string;
+      standardize_date_iso: string;
+      normalize_phone_id: string;
+      title_case: string;
+      lowercase: string;
+      uppercase: string;
+      minmax: string;
+      zscore: string;
+      label: string;
+      onehot: string;
+    };
+    suggestionLabels: {
+      dropDuplicates: (count: number) => string;
+      trimWhitespace: (count: number) => string;
+      parseCurrency: (col: string) => string;
+      standardizeDate: (col: string) => string;
+      normalizePhone: (col: string) => string;
+      fillMissingMedian: (col: string) => string;
+      fillMissingMode: (col: string) => string;
+      capOutliers: (col: string) => string;
+      absNegatives: (col: string) => string;
+    };
   };
   comingSoon: {
     xrayTitle: string;
@@ -297,6 +395,10 @@ export const COPY: Record<Lang, CopyDictionary> = {
         sheet: 'Sheet',
         sampleTag: 'Sample',
         uploadedTag: 'Local file',
+        viewCleaned: 'Cleaned',
+        viewRaw: 'Raw',
+        pipelineActiveBadge: (activeCount) => `${activeCount} pipeline ${activeCount === 1 ? 'step' : 'steps'}`,
+        beforeScoreLabel: (beforeScore) => `from ${beforeScore}`,
       },
     },
     profiler: {
@@ -404,6 +506,102 @@ export const COPY: Record<Lang, CopyDictionary> = {
       sortAscTitle: 'Sort ascending',
       sortDescTitle: 'Sort descending',
       sortClearTitle: 'Reset sort order',
+    },
+    pipeline: {
+      sectionTitle: 'Preprocessing Pipeline Builder',
+      sectionSubtitle:
+        'Chain ordered, undoable cleaning and ML steps. Every change recalculates your Health Score live without mutating the raw file.',
+      composerTitle: 'Add step',
+      groupCleaning: 'Data Cleaning',
+      groupMl: 'ML Feature Prep',
+      operationLabel: 'Operation',
+      targetColumnLabel: 'Target column',
+      allColumnsOption: 'All columns',
+      strategyLabel: 'Strategy',
+      customValueLabel: 'Custom fill value',
+      customValuePlaceholder: 'e.g. Unknown or 0',
+      iqrFactorLabel: 'IQR multiplier',
+      maxCategoriesLabel: 'Max one-hot columns',
+      selectColumnsHint: 'Select one or more columns (at least 1 column must remain):',
+      subsetOptionalHint: 'Optional subset columns (leave unchecked to compare full rows):',
+      noNumericColumns: 'No numeric columns detected in the current dataset.',
+      noCategoricalColumns: 'No categorical or text columns detected.',
+      addStepCta: 'Add step to pipeline',
+      suggestionsTitle: 'Quick recommendations (detected in current data)',
+      suggestionsEmpty: 'No obvious cleaning issues left — your dataset looks tidy.',
+      recipeTitle: 'Active pipeline recipe',
+      stepCountLabel: (active, total) => `${active} active · ${total} total`,
+      undoBtn: 'Undo',
+      clearAllBtn: 'Clear all',
+      emptyRecipeTitle: 'No preprocessing steps yet',
+      emptyRecipeHint:
+        'Pick a quick recommendation above or configure a step on the left. You can pause, reorder, or undo any step anytime.',
+      previewInXRay: 'Inspect cleaned data in X-Ray Grid',
+      beforeAfterTitle: 'Before → After impact',
+      metricScore: 'Health Score',
+      metricRows: 'Rows',
+      metricCols: 'Columns',
+      metricMissing: 'Missing',
+      metricOutliers: 'Outliers',
+      metricZeroNeg: 'Zero / Neg',
+      metricDuplicates: 'Duplicates',
+      stepPaused: 'Paused',
+      stepNoChange: 'No rows/cells changed',
+      impactCells: (n) => `${n.toLocaleString()} ${n === 1 ? 'cell' : 'cells'} updated`,
+      impactRowsRemoved: (n) => `−${n.toLocaleString()} ${n === 1 ? 'row' : 'rows'}`,
+      impactColsAdded: (n) => `+${n} ${n === 1 ? 'col' : 'cols'}`,
+      impactColsRemoved: (n) => `−${n} ${n === 1 ? 'col' : 'cols'}`,
+      toggleEnableAria: 'Enable step',
+      togglePauseAria: 'Pause step',
+      moveUpAria: 'Move step up',
+      moveDownAria: 'Move step down',
+      removeStepAria: 'Remove step',
+      operations: {
+        drop_duplicates: 'Drop duplicate rows',
+        handle_missing: 'Handle missing values',
+        handle_outliers: 'Handle IQR outliers',
+        handle_zeros_negatives: 'Handle zeros & negatives',
+        clean_text_types: 'Clean text, currency, dates & phones',
+        drop_columns: 'Drop columns',
+        scale_numeric: 'Scale numeric column (ML)',
+        encode_categorical: 'Encode categorical column (ML)',
+      },
+      strategies: {
+        drop_rows: 'Drop rows',
+        fill_mean: 'Fill with Mean',
+        fill_median: 'Fill with Median',
+        fill_mode: 'Fill with Mode (most frequent)',
+        fill_custom: 'Fill with custom value',
+        cap_iqr: 'Cap / Winsorize to IQR fence',
+        flag_column: 'Add boolean flag column (_is_outlier)',
+        abs_negative: 'Convert negatives to absolute (+)',
+        replace_zero_median: 'Replace 0 with non-zero median',
+        replace_zero_null: 'Replace 0 with blank (null)',
+        drop_negative_rows: 'Drop rows with negative values',
+        drop_zero_rows: 'Drop rows with zero values',
+        trim_whitespace: 'Trim & collapse extra spaces',
+        parse_currency_numeric: 'Parse currency ($ / Rp) to pure number',
+        standardize_date_iso: 'Standardize dates to YYYY-MM-DD',
+        normalize_phone_id: 'Normalize Indonesian phone (+628...)',
+        title_case: 'Convert to Title Case',
+        lowercase: 'Convert to lowercase',
+        uppercase: 'Convert to UPPERCASE',
+        minmax: 'Min-Max Scaling [0, 1]',
+        zscore: 'Z-Score Standardization (mean 0, std 1)',
+        label: 'Label Encoding (0, 1, 2...)',
+        onehot: 'One-Hot Encoding (0/1 columns)',
+      },
+      suggestionLabels: {
+        dropDuplicates: (count) => `Drop ${count} duplicate rows`,
+        trimWhitespace: (count) => `Trim whitespace (${count} cells)`,
+        parseCurrency: (col) => `Parse currency in ${col}`,
+        standardizeDate: (col) => `Standardize dates in ${col}`,
+        normalizePhone: (col) => `Normalize ID phones in ${col}`,
+        fillMissingMedian: (col) => `Fill missing in ${col} (Median)`,
+        fillMissingMode: (col) => `Fill missing in ${col} (Mode)`,
+        capOutliers: (col) => `Cap IQR outliers in ${col}`,
+        absNegatives: (col) => `Fix negatives in ${col} (Abs)`,
+      },
     },
     comingSoon: {
       xrayTitle: 'Interactive X-Ray Data Grid — Coming in PR #3',
@@ -519,6 +717,10 @@ export const COPY: Record<Lang, CopyDictionary> = {
         sheet: 'Sheet',
         sampleTag: 'Sampel',
         uploadedTag: 'File lokal',
+        viewCleaned: 'Hasil Bersih',
+        viewRaw: 'Data Mentah',
+        pipelineActiveBadge: (activeCount) => `${activeCount} langkah aktif`,
+        beforeScoreLabel: (beforeScore) => `dari ${beforeScore}`,
       },
     },
     profiler: {
@@ -626,6 +828,102 @@ export const COPY: Record<Lang, CopyDictionary> = {
       sortAscTitle: 'Urutkan naik',
       sortDescTitle: 'Urutkan turun',
       sortClearTitle: 'Kembalikan urutan asli',
+    },
+    pipeline: {
+      sectionTitle: 'Builder Pipeline Preprocessing',
+      sectionSubtitle:
+        'Susun langkah pembersihan dan fitur ML secara berurutan. Setiap perubahan langsung menghitung ulang Health Score tanpa merusak data mentah.',
+      composerTitle: 'Tambah langkah',
+      groupCleaning: 'Pembersihan Data',
+      groupMl: 'Fitur ML',
+      operationLabel: 'Jenis aksi',
+      targetColumnLabel: 'Kolom target',
+      allColumnsOption: 'Semua kolom',
+      strategyLabel: 'Strategi',
+      customValueLabel: 'Nilai pengganti kustom',
+      customValuePlaceholder: 'Mis. Tidak diketahui atau 0',
+      iqrFactorLabel: 'Pengali IQR',
+      maxCategoriesLabel: 'Maks. kolom One-Hot',
+      selectColumnsHint: 'Pilih satu atau lebih kolom (minimal 1 kolom harus tersisa):',
+      subsetOptionalHint: 'Subset kolom opsional (kosongkan untuk cek seluruh kolom per baris):',
+      noNumericColumns: 'Tidak ada kolom numerik terdeteksi pada dataset saat ini.',
+      noCategoricalColumns: 'Tidak ada kolom kategori atau teks terdeteksi.',
+      addStepCta: 'Tambahkan ke pipeline',
+      suggestionsTitle: 'Rekomendasi cepat (berdasarkan masalah yang tersisa)',
+      suggestionsEmpty: 'Tidak ada masalah pembersihan mencolok tersisa — dataset sudah rapi.',
+      recipeTitle: 'Resep pipeline aktif',
+      stepCountLabel: (active, total) => `${active} aktif · ${total} total`,
+      undoBtn: 'Undo',
+      clearAllBtn: 'Hapus semua',
+      emptyRecipeTitle: 'Belum ada langkah preprocessing',
+      emptyRecipeHint:
+        'Klik salah satu rekomendasi cepat di atas atau atur langkah manual di panel kiri. Setiap langkah bisa dijeda, diubah urutannya, atau di-undo kapan saja.',
+      previewInXRay: 'Cek hasil bersih di Tabel X-Ray',
+      beforeAfterTitle: 'Dampak Sebelum → Sesudah',
+      metricScore: 'Health Score',
+      metricRows: 'Baris',
+      metricCols: 'Kolom',
+      metricMissing: 'Kosong',
+      metricOutliers: 'Outlier',
+      metricZeroNeg: '0 / Negatif',
+      metricDuplicates: 'Duplikat',
+      stepPaused: 'Dijeda',
+      stepNoChange: 'Tidak ada sel/baris berubah',
+      impactCells: (n) => `${n.toLocaleString()} sel diubah`,
+      impactRowsRemoved: (n) => `−${n.toLocaleString()} baris`,
+      impactColsAdded: (n) => `+${n} kolom`,
+      impactColsRemoved: (n) => `−${n} kolom`,
+      toggleEnableAria: 'Aktifkan langkah',
+      togglePauseAria: 'Jeda langkah',
+      moveUpAria: 'Geser langkah ke atas',
+      moveDownAria: 'Geser langkah ke bawah',
+      removeStepAria: 'Hapus langkah',
+      operations: {
+        drop_duplicates: 'Hapus baris duplikat',
+        handle_missing: 'Tangani nilai kosong (Missing)',
+        handle_outliers: 'Tangani outlier IQR',
+        handle_zeros_negatives: 'Tangani nilai 0 & negatif',
+        clean_text_types: 'Rapikan teks, mata uang, tanggal & HP',
+        drop_columns: 'Hapus kolom',
+        scale_numeric: 'Scaling kolom numerik (ML)',
+        encode_categorical: 'Encoding kolom kategori (ML)',
+      },
+      strategies: {
+        drop_rows: 'Hapus baris kosong',
+        fill_mean: 'Isi dengan Rata-rata (Mean)',
+        fill_median: 'Isi dengan Median',
+        fill_mode: 'Isi dengan Modus (terbanyak)',
+        fill_custom: 'Isi dengan nilai kustom',
+        cap_iqr: 'Cap / Winsorize ke batas IQR',
+        flag_column: 'Tambah kolom penanda (_is_outlier)',
+        abs_negative: 'Ubah negatif jadi positif (Absolut)',
+        replace_zero_median: 'Ganti 0 dengan median non-nol',
+        replace_zero_null: 'Ganti 0 menjadi sel kosong (null)',
+        drop_negative_rows: 'Hapus baris bernilai negatif',
+        drop_zero_rows: 'Hapus baris bernilai 0',
+        trim_whitespace: 'Pangkas spasi awal/akhir & ganda',
+        parse_currency_numeric: 'Ubah mata uang ($ / Rp) ke angka murni',
+        standardize_date_iso: 'Standarkan tanggal ke YYYY-MM-DD',
+        normalize_phone_id: 'Normalisasi no. HP Indonesia (+628...)',
+        title_case: 'Ubah ke Title Case',
+        lowercase: 'Ubah ke huruf kecil (lowercase)',
+        uppercase: 'Ubah ke HURUF BESAR (UPPERCASE)',
+        minmax: 'Min-Max Scaling [0, 1]',
+        zscore: 'Z-Score Standardization (mean 0, std 1)',
+        label: 'Label Encoding (0, 1, 2...)',
+        onehot: 'One-Hot Encoding (kolom 0/1)',
+      },
+      suggestionLabels: {
+        dropDuplicates: (count) => `Hapus ${count} baris duplikat`,
+        trimWhitespace: (count) => `Rapikan spasi (${count} sel)`,
+        parseCurrency: (col) => `Ubah mata uang di ${col}`,
+        standardizeDate: (col) => `Standarkan tanggal di ${col}`,
+        normalizePhone: (col) => `Normalisasi HP ID di ${col}`,
+        fillMissingMedian: (col) => `Isi kosong di ${col} (Median)`,
+        fillMissingMode: (col) => `Isi kosong di ${col} (Modus)`,
+        capOutliers: (col) => `Cap outlier IQR di ${col}`,
+        absNegatives: (col) => `Positifkan negatif di ${col}`,
+      },
     },
     comingSoon: {
       xrayTitle: 'Tabel Data X-Ray Interaktif — Hadir di PR #3',
