@@ -6,6 +6,10 @@ import { formatBytes, type LoadedDataset } from '../utils/fileLoader.ts';
 interface HealthSummaryProps {
   dataset: LoadedDataset;
   profile: DatasetProfile;
+  rawProfile?: DatasetProfile;
+  activeStepCount?: number;
+  viewMode?: 'cleaned' | 'raw';
+  onViewModeChange?: (mode: 'cleaned' | 'raw') => void;
   t: CopyDictionary;
   onSheetChange?: (sheetName: string) => void;
   isSwitchingSheet?: boolean;
@@ -53,10 +57,18 @@ function getDelimiterLabel(delimiter: string, t: CopyDictionary): string {
 export function HealthSummary({
   dataset,
   profile,
+  rawProfile,
+  activeStepCount = 0,
+  viewMode = 'cleaned',
+  onViewModeChange,
   t,
   onSheetChange,
   isSwitchingSheet = false,
 }: HealthSummaryProps) {
+  const scoreDelta =
+    rawProfile && viewMode === 'cleaned' && activeStepCount > 0
+      ? profile.healthScore - rawProfile.healthScore
+      : 0;
   const band = getHealthBand(profile.healthScore, t);
   const radius = 34;
   const circumference = 2 * Math.PI * radius;
@@ -132,27 +144,67 @@ export function HealthSummary({
               · {t.summary.meta.delimiter}: {getDelimiterLabel(dataset.delimiter, t)}
             </span>
           )}
+
+          {activeStepCount > 0 && (
+            <span className="rounded-md border border-teal-200 bg-teal-50 px-2 py-0.5 font-mono text-[11px] font-medium text-teal-800 dark:border-teal-900/60 dark:bg-teal-950/50 dark:text-teal-300">
+              {t.summary.meta.pipelineActiveBadge(activeStepCount)}
+            </span>
+          )}
         </div>
 
-        {/* Multi-sheet switcher for Excel workbooks */}
-        {dataset.sheetNames.length > 1 && onSheetChange && (
-          <label className="inline-flex items-center gap-2 text-xs text-[var(--text-secondary)]">
-            <Layers className="h-3.5 w-3.5" />
-            <span>{t.summary.meta.sheet}:</span>
-            <select
-              value={dataset.activeSheet || dataset.sheetNames[0]}
-              disabled={isSwitchingSheet}
-              onChange={(e) => onSheetChange(e.target.value)}
-              className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 font-mono text-xs text-[var(--text-primary)] focus:border-teal-600 focus:outline-none"
+        <div className="flex flex-wrap items-center gap-2.5">
+          {/* Cleaned / Raw A-B toggle when pipeline has active steps */}
+          {activeStepCount > 0 && onViewModeChange && (
+            <div
+              role="group"
+              aria-label="Dataset view mode"
+              className="inline-flex items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-0.5 text-[11px] font-medium"
             >
-              {dataset.sheetNames.map((name) => (
-                <option key={name} value={name}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
+              <button
+                type="button"
+                onClick={() => onViewModeChange('cleaned')}
+                className={`cursor-pointer rounded-md px-2.5 py-1 transition-colors ${
+                  viewMode === 'cleaned'
+                    ? 'bg-[var(--accent-ink)] text-[var(--accent-ink-fg)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                {t.summary.meta.viewCleaned}
+              </button>
+              <button
+                type="button"
+                onClick={() => onViewModeChange('raw')}
+                className={`cursor-pointer rounded-md px-2.5 py-1 transition-colors ${
+                  viewMode === 'raw'
+                    ? 'bg-[var(--accent-ink)] text-[var(--accent-ink-fg)]'
+                    : 'text-[var(--text-secondary)] hover:text-[var(--text-primary)]'
+                }`}
+              >
+                {t.summary.meta.viewRaw}
+              </button>
+            </div>
+          )}
+
+          {/* Multi-sheet switcher for Excel workbooks */}
+          {dataset.sheetNames.length > 1 && onSheetChange && (
+            <label className="inline-flex items-center gap-2 text-xs text-[var(--text-secondary)]">
+              <Layers className="h-3.5 w-3.5" />
+              <span>{t.summary.meta.sheet}:</span>
+              <select
+                value={dataset.activeSheet || dataset.sheetNames[0]}
+                disabled={isSwitchingSheet}
+                onChange={(e) => onSheetChange(e.target.value)}
+                className="rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1 font-mono text-xs text-[var(--text-primary)] focus:border-teal-600 focus:outline-none"
+              >
+                {dataset.sheetNames.map((name) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </div>
       </div>
 
       {/* Main Summary Grid */}
@@ -195,11 +247,27 @@ export function HealthSummary({
               <p className="text-xs font-medium text-[var(--text-secondary)]">
                 {t.summary.healthScoreLabel}
               </p>
-              <span
-                className={`mt-1.5 inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium ${band.badgeClass}`}
-              >
-                {band.label}
-              </span>
+              <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+                <span
+                  className={`inline-flex items-center rounded-md border px-2 py-0.5 text-xs font-medium ${band.badgeClass}`}
+                >
+                  {band.label}
+                </span>
+                {scoreDelta !== 0 && rawProfile && (
+                  <span
+                    className={`inline-flex items-center rounded-md border px-1.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums ${
+                      scoreDelta > 0
+                        ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300'
+                        : 'border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300'
+                    }`}
+                  >
+                    {scoreDelta > 0 ? `+${scoreDelta}` : scoreDelta}{' '}
+                    <span className="ml-1 font-sans text-[10px] font-normal opacity-80">
+                      ({t.summary.meta.beforeScoreLabel(rawProfile.healthScore)})
+                    </span>
+                  </span>
+                )}
+              </div>
               <p className="mt-2 text-[11px] text-[var(--text-muted)] tabular-nums">
                 {profile.totals.problematicRows.toLocaleString()} / {profile.rowCount.toLocaleString()}{' '}
                 {t.summary.kpis.problemRows.toLowerCase()} ({problemRowPct}%)

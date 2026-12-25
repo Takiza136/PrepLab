@@ -8,6 +8,8 @@ import {
   Table2,
 } from 'lucide-react';
 import { profileDataset } from '../lib/profiler.mjs';
+import { runPipeline } from '../lib/preprocessor.mjs';
+import type { PipelineStep } from '../lib/preprocessor.d.mts';
 import type { SampleDatasetMeta } from '../lib/samples.d.mts';
 import { COPY } from './i18n/copy.ts';
 import { useTheme } from './hooks/useTheme.ts';
@@ -24,8 +26,13 @@ import { UploadStage } from './components/UploadStage.tsx';
 import { HealthSummary } from './components/HealthSummary.tsx';
 import { ColumnProfiler } from './components/ColumnProfiler.tsx';
 import { XRayGrid, type XRayRowFilter } from './components/XRayGrid.tsx';
+import { PipelineBuilder } from './components/PipelineBuilder.tsx';
 
 type WorkspaceTab = 'profiler' | 'xray' | 'pipeline' | 'export';
+
+function makeStepId(): string {
+  return `step-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+}
 
 export function App() {
   const { theme, toggleTheme } = useTheme();
@@ -33,6 +40,13 @@ export function App() {
   const t = COPY[lang];
 
   const [dataset, setDataset] = useState<LoadedDataset | null>(null);
+  const [pipelineState, setPipelineState] = useState<{
+    steps: PipelineStep[];
+    undoStack: PipelineStep[][];
+  }>({ steps: [], undoStack: [] });
+  const pipelineSteps = pipelineState.steps;
+  const undoStack = pipelineState.undoStack;
+  const [viewMode, setViewMode] = useState<'cleaned' | 'raw'>('cleaned');
   const [activeTab, setActiveTab] = useState<WorkspaceTab>('profiler');
   const [tabHistory, setTabHistory] = useState<WorkspaceTab[]>([]);
   const [xrayFilterRequest, setXrayFilterRequest] = useState<{
@@ -44,20 +58,103 @@ export function App() {
   const [isSwitchingSheet, setIsSwitchingSheet] = useState(false);
   const [errorCode, setErrorCode] = useState<FileLoadError['code'] | null>(null);
 
-  const profile = useMemo(() => {
+  const rawProfile = useMemo(() => {
     if (!dataset) return null;
     return profileDataset({ columns: dataset.columns, rows: dataset.rows });
   }, [dataset]);
+
+  const pipelineResult = useMemo(() => {
+    if (!dataset || !rawProfile) return null;
+    return runPipeline({ columns: dataset.columns, rows: dataset.rows }, pipelineSteps, {
+      beforeProfile: rawProfile,
+    });
+  }, [dataset, rawProfile, pipelineSteps]);
+
+  const activeStepCount = useMemo(
+    () => pipelineSteps.filter((s) => s.enabled !== false).length,
+    [pipelineSteps]
+  );
+
+  const showingCleaned = activeStepCount > 0 && viewMode === 'cleaned';
+  const displayedColumns =
+    showingCleaned && pipelineResult ? pipelineResult.columns : dataset?.columns || [];
+  const displayedRows =
+    showingCleaned && pipelineResult ? pipelineResult.rows : dataset?.rows || [];
+  const displayedProfile =
+    showingCleaned && pipelineResult ? pipelineResult.afterProfile : rawProfile;
+
+  const commitSteps = (updater: (prev: PipelineStep[]) => PipelineStep[]) => {
+    setPipelineState((state) => {
+      const next = updater(state.steps);
+      if (next === state.steps) return state;
+      return {
+        steps: next,
+        undoStack: [...state.undoStack.slice(-29), state.steps],
+      };
+    });
+  };
+
+  const handleAddStep = (step: Omit<PipelineStep, 'id'>) => {
+    commitSteps((prev) => [...prev, { ...step, id: makeStepId() }]);
+    setViewMode('cleaned');
+  };
+
+  const handleToggleStep = (id: string) => {
+    commitSteps((prev) =>
+      prev.map((s) => (s.id === id ? { ...s, enabled: s.enabled === false } : s))
+    );
+  };
+
+  const handleRemoveStep = (id: string) => {
+    commitSteps((prev) => prev.filter((s) => s.id !== id));
+  };
+
+  const handleMoveStep = (index: number, direction: -1 | 1) => {
+    const target = index + direction;
+    commitSteps((prev) => {
+      if (target < 0 || target >= prev.length) return prev;
+      const copy = [...prev];
+      const [moved] = copy.splice(index, 1);
+      copy.splice(target, 0, moved);
+      return copy;
+    });
+  };
+
+  const handleUndoPipeline = () => {
+    setPipelineState((state) => {
+      if (state.undoStack.length === 0) return state;
+      const previous = state.undoStack[state.undoStack.length - 1];
+      return {
+        steps: previous,
+        undoStack: state.undoStack.slice(0, -1),
+      };
+    });
+  };
+
+  const handleClearPipeline = () => {
+    if (pipelineSteps.length === 0) return;
+    commitSteps(() => []);
+  };
+
+  const resetWorkspaceForDataset = (loaded: LoadedDataset) => {
+    setDataset(loaded);
+    setPipelineState({ steps: [], undoStack: [] });
+    setViewMode('cleaned');
+    setActiveTab('profiler');
+    setTabHistory([]);
+    setXrayFilterRequest((prev) => ({
+      filter: 'all',
+      columnIndex: null,
+      version: prev.version + 1,
+    }));
+  };
 
   const handleFileSelected = async (file: File) => {
     setIsLoading(true);
     setErrorCode(null);
     try {
       const loaded = await loadFileDataset(file);
-      setDataset(loaded);
-      setActiveTab('profiler');
-      setTabHistory([]);
-      setXrayFilterRequest((prev) => ({ filter: 'all', columnIndex: null, version: prev.version + 1 }));
+      resetWorkspaceForDataset(loaded);
     } catch (err) {
       if (err instanceof FileLoadError) {
         setErrorCode(err.code);
@@ -72,9 +169,7 @@ export function App() {
   const handleSampleSelected = (sample: SampleDatasetMeta) => {
     setErrorCode(null);
     const loaded = loadSampleDataset(sample);
-    setDataset(loaded);
-    setActiveTab('profiler');
-    setTabHistory([]);
+    resetWorkspaceForDataset(loaded);
   };
 
   const handleSheetChange = async (sheetName: string) => {
@@ -82,7 +177,7 @@ export function App() {
     setIsSwitchingSheet(true);
     try {
       const switched = await loadExcelSheet(dataset.sourceFile, dataset.sheetNames, sheetName);
-      setDataset(switched);
+      resetWorkspaceForDataset(switched);
     } catch {
       setErrorCode('parseFailed');
     } finally {
@@ -92,6 +187,8 @@ export function App() {
 
   const handleReset = () => {
     setDataset(null);
+    setPipelineState({ steps: [], undoStack: [] });
+    setViewMode('cleaned');
     setErrorCode(null);
     setActiveTab('profiler');
     setTabHistory([]);
@@ -135,10 +232,18 @@ export function App() {
     label: string;
     icon: typeof BarChart3;
     ready: boolean;
+    countBadge?: number;
   }> = [
     { id: 'profiler', step: '01', label: t.nav.profiler, icon: BarChart3, ready: true },
     { id: 'xray', step: '02', label: t.nav.xrayGrid, icon: Table2, ready: true },
-    { id: 'pipeline', step: '03', label: t.nav.pipeline, icon: SlidersHorizontal, ready: false },
+    {
+      id: 'pipeline',
+      step: '03',
+      label: t.nav.pipeline,
+      icon: SlidersHorizontal,
+      ready: true,
+      countBadge: activeStepCount > 0 ? activeStepCount : undefined,
+    },
     { id: 'export', step: '04', label: t.nav.export, icon: Download, ready: false },
   ];
 
@@ -167,7 +272,7 @@ export function App() {
       />
 
       <div className="flex-1">
-        {!dataset || !profile ? (
+        {!dataset || !displayedProfile || !rawProfile || !pipelineResult ? (
           <UploadStage
             lang={lang}
             t={t}
@@ -180,7 +285,11 @@ export function App() {
           <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
             <HealthSummary
               dataset={dataset}
-              profile={profile}
+              profile={displayedProfile}
+              rawProfile={rawProfile}
+              activeStepCount={activeStepCount}
+              viewMode={viewMode}
+              onViewModeChange={setViewMode}
               t={t}
               onSheetChange={handleSheetChange}
               isSwitchingSheet={isSwitchingSheet}
@@ -208,6 +317,11 @@ export function App() {
                       </span>
                       <Icon className="h-3.5 w-3.5" />
                       <span>{tab.label}</span>
+                      {tab.countBadge !== undefined && (
+                        <span className="rounded bg-teal-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-teal-800 dark:bg-teal-950/60 dark:text-teal-300">
+                          {tab.countBadge}
+                        </span>
+                      )}
                       {!tab.ready && (
                         <span className="rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-muted)]">
                           {t.nav.soonTag}
@@ -244,8 +358,8 @@ export function App() {
 
             {activeTab === 'profiler' && (
               <ColumnProfiler
-                columns={profile.columns}
-                rowCount={profile.rowCount}
+                columns={displayedProfile.columns}
+                rowCount={displayedProfile.rowCount}
                 t={t}
                 onInspectColumn={handleInspectColumnInGrid}
               />
@@ -253,9 +367,9 @@ export function App() {
 
             {activeTab === 'xray' && (
               <XRayGrid
-                columns={dataset.columns}
-                rows={dataset.rows}
-                profile={profile}
+                columns={displayedColumns}
+                rows={displayedRows}
+                profile={displayedProfile}
                 t={t}
                 initialFilter={xrayFilterRequest.filter}
                 initialColumnIndex={xrayFilterRequest.columnIndex}
@@ -264,11 +378,21 @@ export function App() {
             )}
 
             {activeTab === 'pipeline' && (
-              <RoadmapCard
-                title={t.comingSoon.pipelineTitle}
-                desc={t.comingSoon.pipelineDesc}
-                backLabel={t.comingSoon.backToProfiler}
-                onBack={() => handleSelectTab('profiler')}
+              <PipelineBuilder
+                steps={pipelineSteps}
+                result={pipelineResult}
+                canUndo={undoStack.length > 0}
+                t={t}
+                onAddStep={handleAddStep}
+                onToggleStep={handleToggleStep}
+                onRemoveStep={handleRemoveStep}
+                onMoveStep={handleMoveStep}
+                onUndo={handleUndoPipeline}
+                onClearAll={handleClearPipeline}
+                onPreviewXRay={() => {
+                  setViewMode('cleaned');
+                  handleSelectTab('xray');
+                }}
               />
             )}
 
