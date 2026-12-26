@@ -2,21 +2,28 @@ import { useRef, useState } from 'react';
 import {
   AlertCircle,
   ArrowRight,
+  Clock,
   FileSpreadsheet,
   Lock,
+  Trash2,
   UploadCloud,
 } from 'lucide-react';
 import { SAMPLE_DATASETS } from '../../lib/samples.mjs';
 import type { SampleDatasetMeta } from '../../lib/samples.d.mts';
 import type { CopyDictionary, Lang } from '../i18n/copy.ts';
+import type { StoredSessionRecord } from '../store/historyDb.ts';
+import { formatRelativeTime } from './HistoryDrawer.tsx';
 
 interface UploadStageProps {
   lang: Lang;
   t: CopyDictionary;
   isLoading: boolean;
   errorMessage: string | null;
+  recentSessions: StoredSessionRecord[];
   onFileSelected: (file: File) => void;
   onSampleSelected: (sample: SampleDatasetMeta) => void;
+  onResumeSession: (record: StoredSessionRecord) => void;
+  onDeleteSession: (id: string) => void;
 }
 
 const SAMPLE_BADGES: Record<string, { rows: number; cols: number; delim: string }> = {
@@ -29,8 +36,11 @@ export function UploadStage({
   t,
   isLoading,
   errorMessage,
+  recentSessions,
   onFileSelected,
   onSampleSelected,
+  onResumeSession,
+  onDeleteSession,
 }: UploadStageProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [isDragging, setIsDragging] = useState(false);
@@ -139,6 +149,76 @@ export function UploadStage({
           </div>
         )}
       </section>
+
+      {/* Recent Local Sessions (IndexedDB) */}
+      {recentSessions.length > 0 && (
+        <section className="mt-9">
+          <div className="flex items-center gap-2">
+            <Clock className="h-4 w-4 text-[var(--text-muted)]" />
+            <div>
+              <h2 className="text-sm font-semibold text-[var(--text-primary)]">
+                {t.history.sectionTitle}
+              </h2>
+              <p className="text-xs text-[var(--text-secondary)]">{t.history.sectionSubtitle}</p>
+            </div>
+          </div>
+
+          <div className="mt-3.5 grid gap-3 sm:grid-cols-2">
+            {recentSessions.slice(0, 4).map((item) => {
+              const enabledSteps = item.steps.filter((s) => s.enabled !== false).length;
+              return (
+                <div
+                  key={item.id}
+                  className="studio-card flex flex-col justify-between gap-3 p-4 transition-colors hover:border-[var(--border-strong)]"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p
+                        title={item.fileName}
+                        className="truncate font-mono text-xs font-semibold text-[var(--text-primary)]"
+                      >
+                        {item.fileName}
+                      </p>
+                      <p className="mt-1 font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
+                        {item.rowCount.toLocaleString()}×{item.colCount} ·{' '}
+                        {t.history.scoreDiff(item.beforeScore, item.afterScore)} ·{' '}
+                        {formatRelativeTime(item.updatedAt, t)}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => onDeleteSession(item.id)}
+                      aria-label={t.history.deleteAria}
+                      title={t.history.deleteAria}
+                      className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-[var(--text-muted)] hover:bg-rose-50 hover:text-rose-700 dark:hover:bg-rose-950/40 dark:hover:text-rose-300"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2">
+                    {enabledSteps > 0 ? (
+                      <span className="rounded bg-teal-50 px-1.5 py-0.5 font-mono text-[10px] text-teal-800 dark:bg-teal-950/50 dark:text-teal-300">
+                        {t.history.stepsBadge(enabledSteps)}
+                      </span>
+                    ) : (
+                      <span />
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => onResumeSession(item)}
+                      className="inline-flex cursor-pointer items-center gap-1 text-xs font-medium text-teal-700 hover:underline dark:text-teal-400"
+                    >
+                      <span>{t.history.resumeCta}</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* Built-in Dirty Sample Datasets */}
       <section className="mt-10">

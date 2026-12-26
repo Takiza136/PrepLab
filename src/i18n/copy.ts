@@ -12,6 +12,7 @@ export interface CopyDictionary {
   };
   actions: {
     newDataset: string;
+    historyBtn: string;
     back: string;
     backToUpload: string;
     prevStep: string;
@@ -282,6 +283,53 @@ export interface CopyDictionary {
       absNegatives: (col: string) => string;
     };
   };
+  exportCenter: {
+    sectionTitle: string;
+    sectionSubtitle: string;
+    readySummary: (rows: number, cols: number, steps: number) => string;
+    noStepsHint: string;
+    dataFilesTitle: string;
+    csvCardTitle: string;
+    csvCardDesc: string;
+    delimiterLabel: string;
+    bomLabel: string;
+    downloadCsvBtn: string;
+    xlsxCardTitle: string;
+    xlsxCardDesc: string;
+    downloadXlsxBtn: string;
+    exportingBtn: string;
+    xlsxError: string;
+    recipeCardTitle: string;
+    recipeCardDesc: string;
+    downloadJsonBtn: string;
+    codeTabPython: string;
+    codeTabAudit: string;
+    copyBtn: string;
+    copiedBtn: string;
+    downloadPyBtn: string;
+    downloadMdBtn: string;
+    pythonNote: string;
+    auditNote: string;
+  };
+  history: {
+    sectionTitle: string;
+    sectionSubtitle: string;
+    drawerTitle: string;
+    drawerSubtitle: string;
+    emptyTitle: string;
+    emptyHint: string;
+    resumeCta: string;
+    activeBadge: string;
+    stepsBadge: (count: number) => string;
+    scoreDiff: (before: number, after: number) => string;
+    clearAllBtn: string;
+    deleteAria: string;
+    closeAria: string;
+    justNow: string;
+    minutesAgo: (m: number) => string;
+    hoursAgo: (h: number) => string;
+    daysAgo: (d: number) => string;
+  };
   comingSoon: {
     xrayTitle: string;
     xrayDesc: string;
@@ -310,6 +358,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
     },
     actions: {
       newDataset: 'Load another file',
+      historyBtn: 'History',
       back: 'Back',
       backToUpload: 'Back to Upload',
       prevStep: 'Prev',
@@ -603,6 +652,62 @@ export const COPY: Record<Lang, CopyDictionary> = {
         absNegatives: (col) => `Fix negatives in ${col} (Abs)`,
       },
     },
+    exportCenter: {
+      sectionTitle: 'Export Center & Reproducible Python',
+      sectionSubtitle:
+        'Download your cleaned dataset as CSV or Excel alongside an auto-generated pandas script and audit report.',
+      readySummary: (rows, cols, steps) =>
+        `Ready to export: ${rows.toLocaleString()} rows × ${cols} columns (${steps} active ${
+          steps === 1 ? 'step' : 'steps'
+        })`,
+      noStepsHint:
+        'No active pipeline steps yet — exporting now will output the current parsed dataset as-is.',
+      dataFilesTitle: 'Download cleaned data & recipe',
+      csvCardTitle: 'Clean CSV / TSV',
+      csvCardDesc:
+        'RFC-4180 compliant flat file. Enable UTF-8 BOM so Microsoft Excel opens Indonesian characters cleanly.',
+      delimiterLabel: 'Delimiter',
+      bomLabel: 'Include UTF-8 BOM (Excel-friendly)',
+      downloadCsvBtn: 'Download .csv',
+      xlsxCardTitle: 'Clean Excel Workbook (.xlsx)',
+      xlsxCardDesc:
+        'Ready-to-open spreadsheet with bold headers, numeric typing preserved, and auto-sized columns.',
+      downloadXlsxBtn: 'Download .xlsx',
+      exportingBtn: 'Generating .xlsx...',
+      xlsxError: 'Could not generate .xlsx file in this browser.',
+      recipeCardTitle: 'Pipeline Recipe & Audit (.json)',
+      recipeCardDesc:
+        'Save the ordered step configuration and Before → After quality metrics for documentation.',
+      downloadJsonBtn: 'Download .json',
+      codeTabPython: 'Python (pandas) Script',
+      codeTabAudit: 'Audit Report (.md)',
+      copyBtn: 'Copy',
+      copiedBtn: 'Copied',
+      downloadPyBtn: 'Download .py',
+      downloadMdBtn: 'Download .md',
+      pythonNote: 'Drop straight into Google Colab or Jupyter Notebook to reproduce every step.',
+      auditNote: 'Bilingual summary comparing raw vs cleaned metrics — ready for reports or thesis.',
+    },
+    history: {
+      sectionTitle: 'Resume a recent local session',
+      sectionSubtitle:
+        'Saved automatically in browser IndexedDB — your files and pipeline recipes never leave this device.',
+      drawerTitle: 'Local Session History',
+      drawerSubtitle: 'Stored privately in your browser (IndexedDB)',
+      emptyTitle: 'No saved sessions yet',
+      emptyHint: 'Upload a file or open a sample dataset and PrepLab will save your progress here.',
+      resumeCta: 'Resume',
+      activeBadge: 'Open',
+      stepsBadge: (count) => `${count} ${count === 1 ? 'step' : 'steps'}`,
+      scoreDiff: (before, after) => (before === after ? `Score ${after}` : `Score ${before} → ${after}`),
+      clearAllBtn: 'Clear history',
+      deleteAria: 'Delete saved session',
+      closeAria: 'Close history panel',
+      justNow: 'Just now',
+      minutesAgo: (m) => `${m}m ago`,
+      hoursAgo: (h) => `${h}h ago`,
+      daysAgo: (d) => `${d}d ago`,
+    },
     comingSoon: {
       xrayTitle: 'Interactive X-Ray Data Grid — Coming in PR #3',
       xrayDesc:
@@ -632,6 +737,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
     },
     actions: {
       newDataset: 'Ganti file lain',
+      historyBtn: 'Riwayat',
       back: 'Kembali',
       backToUpload: 'Kembali ke Upload',
       prevStep: 'Sebelumnya',
@@ -924,6 +1030,60 @@ export const COPY: Record<Lang, CopyDictionary> = {
         capOutliers: (col) => `Cap outlier IQR di ${col}`,
         absNegatives: (col) => `Positifkan negatif di ${col}`,
       },
+    },
+    exportCenter: {
+      sectionTitle: 'Pusat Ekspor & Skrip Python',
+      sectionSubtitle:
+        'Unduh dataset bersih dalam format CSV atau Excel sekaligus skrip pandas otomatis dan laporan audit.',
+      readySummary: (rows, cols, steps) =>
+        `Siap diekspor: ${rows.toLocaleString()} baris × ${cols} kolom (${steps} langkah aktif)`,
+      noStepsHint:
+        'Belum ada langkah pipeline aktif — ekspor sekarang akan mengunduh dataset saat ini apa adanya.',
+      dataFilesTitle: 'Unduh data bersih & resep',
+      csvCardTitle: 'CSV / TSV Bersih',
+      csvCardDesc:
+        'File teks standar RFC-4180. Aktifkan UTF-8 BOM agar dibuka rapi di Microsoft Excel tanpa karakter berantakan.',
+      delimiterLabel: 'Pemisah',
+      bomLabel: 'Sertakan UTF-8 BOM (ramah Excel)',
+      downloadCsvBtn: 'Unduh .csv',
+      xlsxCardTitle: 'Workbook Excel Bersih (.xlsx)',
+      xlsxCardDesc:
+        'File Excel siap pakai dengan header tebal, nilai angka otomatis terjaga, dan lebar kolom rapi.',
+      downloadXlsxBtn: 'Unduh .xlsx',
+      exportingBtn: 'Membuat .xlsx...',
+      xlsxError: 'Gagal membuat file .xlsx di browser ini.',
+      recipeCardTitle: 'Resep Pipeline & Audit (.json)',
+      recipeCardDesc:
+        'Simpan daftar langkah berurutan dan metrik Sebelum → Sesudah untuk dokumentasi proyek.',
+      downloadJsonBtn: 'Unduh .json',
+      codeTabPython: 'Skrip Python (pandas)',
+      codeTabAudit: 'Laporan Audit (.md)',
+      copyBtn: 'Salin',
+      copiedBtn: 'Tersalin',
+      downloadPyBtn: 'Unduh .py',
+      downloadMdBtn: 'Unduh .md',
+      pythonNote: 'Tinggal tempel ke Google Colab atau Jupyter Notebook untuk mengulang semua langkah.',
+      auditNote: 'Ringkasan metrik mentah vs bersih — siap dilampirkan di laporan atau bab metodologi skripsi.',
+    },
+    history: {
+      sectionTitle: 'Lanjutkan sesi lokal sebelumnya',
+      sectionSubtitle:
+        'Tersimpan otomatis di IndexedDB browser — file dan resep pipeline tidak pernah dikirim ke server.',
+      drawerTitle: 'Riwayat Sesi Lokal',
+      drawerSubtitle: 'Tersimpan privat di browsermu (IndexedDB)',
+      emptyTitle: 'Belum ada sesi tersimpan',
+      emptyHint: 'Unggah file atau buka sampel kotor, progresmu akan otomatis tercatat di sini.',
+      resumeCta: 'Lanjutkan',
+      activeBadge: 'Aktif',
+      stepsBadge: (count) => `${count} langkah`,
+      scoreDiff: (before, after) => (before === after ? `Skor ${after}` : `Skor ${before} → ${after}`),
+      clearAllBtn: 'Hapus semua',
+      deleteAria: 'Hapus sesi tersimpan',
+      closeAria: 'Tutup panel riwayat',
+      justNow: 'Baru saja',
+      minutesAgo: (m) => `${m} mnt lalu`,
+      hoursAgo: (h) => `${h} jam lalu`,
+      daysAgo: (d) => `${d} hari lalu`,
     },
     comingSoon: {
       xrayTitle: 'Tabel Data X-Ray Interaktif — Hadir di PR #3',
