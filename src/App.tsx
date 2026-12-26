@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -15,6 +15,13 @@ import { COPY } from './i18n/copy.ts';
 import { useTheme } from './hooks/useTheme.ts';
 import { useLanguage } from './hooks/useLanguage.ts';
 import {
+  clearStoredSessions,
+  deleteStoredSession,
+  listStoredSessions,
+  saveStoredSession,
+  type StoredSessionRecord,
+} from './store/historyDb.ts';
+import {
   FileLoadError,
   loadExcelSheet,
   loadFileDataset,
@@ -27,6 +34,8 @@ import { HealthSummary } from './components/HealthSummary.tsx';
 import { ColumnProfiler } from './components/ColumnProfiler.tsx';
 import { XRayGrid, type XRayRowFilter } from './components/XRayGrid.tsx';
 import { PipelineBuilder } from './components/PipelineBuilder.tsx';
+import { ExportCenter } from './components/ExportCenter.tsx';
+import { HistoryDrawer } from './components/HistoryDrawer.tsx';
 
 type WorkspaceTab = 'profiler' | 'xray' | 'pipeline' | 'export';
 
@@ -57,6 +66,19 @@ export function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [isSwitchingSheet, setIsSwitchingSheet] = useState(false);
   const [errorCode, setErrorCode] = useState<FileLoadError['code'] | null>(null);
+  const [recentSessions, setRecentSessions] = useState<StoredSessionRecord[]>([]);
+  const [historyOpen, setHistoryOpen] = useState(false);
+
+  // Load saved local sessions from IndexedDB on initial mount
+  useEffect(() => {
+    let active = true;
+    listStoredSessions().then((list) => {
+      if (active) setRecentSessions(list);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const rawProfile = useMemo(() => {
     if (!dataset) return null;
@@ -74,6 +96,38 @@ export function App() {
     () => pipelineSteps.filter((s) => s.enabled !== false).length,
     [pipelineSteps]
   );
+
+  // Auto-save active dataset & pipeline steps locally to IndexedDB (debounced)
+  useEffect(() => {
+    if (!dataset || !rawProfile || !pipelineResult) return;
+    const timer = window.setTimeout(() => {
+      const record: StoredSessionRecord = {
+        id: dataset.id,
+        fileName: dataset.fileName,
+        fileSize: dataset.fileSize,
+        source: dataset.source,
+        sampleId: dataset.sampleId,
+        format: dataset.format,
+        delimiter: dataset.delimiter,
+        sheetNames: dataset.sheetNames,
+        activeSheet: dataset.activeSheet,
+        columns: dataset.columns,
+        rows: dataset.rows,
+        steps: pipelineSteps,
+        rowCount: rawProfile.rowCount,
+        colCount: rawProfile.colCount,
+        beforeScore: rawProfile.healthScore,
+        afterScore: pipelineResult.afterProfile.healthScore,
+        updatedAt: Date.now(),
+      };
+      saveStoredSession(record)
+        .then(() => listStoredSessions())
+        .then((list) => setRecentSessions(list))
+        .catch(() => {});
+    }, 350);
+
+    return () => window.clearTimeout(timer);
+  }, [dataset, rawProfile, pipelineResult, pipelineSteps]);
 
   const showingCleaned = activeStepCount > 0 && viewMode === 'cleaned';
   const displayedColumns =
@@ -185,6 +239,43 @@ export function App() {
     }
   };
 
+  const handleResumeSession = (record: StoredSessionRecord) => {
+    setErrorCode(null);
+    setDataset({
+      id: record.id,
+      fileName: record.fileName,
+      fileSize: record.fileSize,
+      source: record.source,
+      sampleId: record.sampleId,
+      format: record.format,
+      delimiter: record.delimiter,
+      sheetNames: record.sheetNames,
+      activeSheet: record.activeSheet,
+      columns: record.columns,
+      rows: record.rows,
+    });
+    setPipelineState({ steps: record.steps || [], undoStack: [] });
+    setViewMode('cleaned');
+    setActiveTab(record.steps.length > 0 ? 'pipeline' : 'profiler');
+    setTabHistory([]);
+    setXrayFilterRequest((prev) => ({
+      filter: 'all',
+      columnIndex: null,
+      version: prev.version + 1,
+    }));
+  };
+
+  const handleDeleteStoredSession = async (id: string) => {
+    await deleteStoredSession(id);
+    const list = await listStoredSessions();
+    setRecentSessions(list);
+  };
+
+  const handleClearAllSessions = async () => {
+    await clearStoredSessions();
+    setRecentSessions([]);
+  };
+
   const handleReset = () => {
     setDataset(null);
     setPipelineState({ steps: [], undoStack: [] });
@@ -244,7 +335,7 @@ export function App() {
       ready: true,
       countBadge: activeStepCount > 0 ? activeStepCount : undefined,
     },
-    { id: 'export', step: '04', label: t.nav.export, icon: Download, ready: false },
+    { id: 'export', step: '04', label: t.nav.export, icon: Download, ready: true },
   ];
 
   const activeTabIndex = tabs.findIndex((item) => item.id === activeTab);
@@ -265,6 +356,8 @@ export function App() {
         theme={theme}
         onToggleTheme={toggleTheme}
         hasDataset={Boolean(dataset)}
+        historyCount={recentSessions.length}
+        onOpenHistory={() => setHistoryOpen(true)}
         backLabel={backButtonLabel}
         onStepBack={handleStepBack}
         onResetDataset={handleReset}
@@ -278,8 +371,11 @@ export function App() {
             t={t}
             isLoading={isLoading}
             errorMessage={errorMessage}
+            recentSessions={recentSessions}
             onFileSelected={handleFileSelected}
             onSampleSelected={handleSampleSelected}
+            onResumeSession={handleResumeSession}
+            onDeleteSession={handleDeleteStoredSession}
           />
         ) : (
           <main className="mx-auto max-w-7xl space-y-6 px-4 py-6 sm:px-6 sm:py-8">
@@ -397,16 +493,29 @@ export function App() {
             )}
 
             {activeTab === 'export' && (
-              <RoadmapCard
-                title={t.comingSoon.exportTitle}
-                desc={t.comingSoon.exportDesc}
-                backLabel={t.comingSoon.backToProfiler}
-                onBack={() => handleSelectTab('profiler')}
+              <ExportCenter
+                fileName={dataset.fileName}
+                sourceDelimiter={dataset.delimiter}
+                steps={pipelineSteps}
+                result={pipelineResult}
+                lang={lang}
+                t={t}
               />
             )}
           </main>
         )}
       </div>
+
+      <HistoryDrawer
+        open={historyOpen}
+        sessions={recentSessions}
+        activeSessionId={dataset?.id || null}
+        t={t}
+        onClose={() => setHistoryOpen(false)}
+        onResume={handleResumeSession}
+        onDelete={handleDeleteStoredSession}
+        onClearAll={handleClearAllSessions}
+      />
 
       <footer className="border-t border-[var(--border-subtle)] py-4">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 text-xs text-[var(--text-muted)] sm:px-6">
@@ -414,32 +523,6 @@ export function App() {
           <span className="font-mono text-[11px]">{t.footer.prNote}</span>
         </div>
       </footer>
-    </div>
-  );
-}
-
-function RoadmapCard({
-  title,
-  desc,
-  backLabel,
-  onBack,
-}: {
-  title: string;
-  desc: string;
-  backLabel: string;
-  onBack: () => void;
-}) {
-  return (
-    <div className="studio-card max-w-2xl p-6">
-      <h3 className="text-sm font-semibold text-[var(--text-primary)]">{title}</h3>
-      <p className="mt-2 text-xs leading-relaxed text-[var(--text-secondary)]">{desc}</p>
-      <button
-        type="button"
-        onClick={onBack}
-        className="mt-4 cursor-pointer rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)]"
-      >
-        {backLabel}
-      </button>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { ArrowLeft, Moon, ShieldCheck, Sun, Upload } from 'lucide-react';
+import { ArrowLeft, History, Moon, ShieldCheck, Sun, Upload } from 'lucide-react';
 import { PrepLabLogo } from './PrepLabLogo.tsx';
 import type { CopyDictionary, Lang } from '../i18n/copy.ts';
 import type { ThemeMode } from '../hooks/useTheme.ts';
@@ -9,6 +9,8 @@ interface TopBarProps {
   theme: ThemeMode;
   onToggleTheme: () => void;
   hasDataset: boolean;
+  historyCount: number;
+  onOpenHistory: () => void;
   backLabel: string;
   onStepBack: () => void;
   onResetDataset: () => void;
@@ -21,6 +23,8 @@ export function TopBar({
   theme,
   onToggleTheme,
   hasDataset,
+  historyCount,
+  onOpenHistory,
   backLabel,
   onStepBack,
   onResetDataset,
@@ -68,6 +72,20 @@ export function TopBar({
         </div>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onOpenHistory}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--bg-subtle)] hover:text-[var(--text-primary)]"
+          >
+            <History className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">{t.actions.historyBtn}</span>
+            {historyCount > 0 && (
+              <span className="rounded bg-[var(--bg-subtle)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--text-primary)] tabular-nums">
+                {historyCount}
+              </span>
+            )}
+          </button>
+
           {hasDataset && (
             <button
               type="button"
