@@ -4,7 +4,7 @@
 
 **Dataset X-Ray & Preprocessing Studio — 100% Client-Side in the Browser (`EN / ID`)**
 
-Live Demo: **[https://preplab-psi.vercel.app](https://preplab-psi.vercel.app)**
+Live Demo: **[https://preplab-data.vercel.app](https://preplab-data.vercel.app)**
 
 PrepLab audits messy `.csv`, `.tsv`, and `.xlsx` datasets (Kaggle dumps, Global Superstore, survey exports, office spreadsheets) **before** modeling or analysis. Instead of silently mutating your data, PrepLab highlights exact broken cells (`NULL`, `ZERO`, `NEG`, `IQR OUTLIER`, `TYPE MISMATCH`, `DUPLICATE`) first, lets you chain undoable preprocessing steps with live **Before → After** health metrics, saves local sessions via **IndexedDB**, and exports clean `.csv` / `.xlsx` files alongside a reproducible **Python (`pandas`)** script.
 
