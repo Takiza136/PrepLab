@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
   Check,
@@ -45,6 +45,10 @@ export function ExportCenter({
   const [copiedTarget, setCopiedTarget] = useState<CodeViewTab | null>(null);
   const [isExportingXlsx, setIsExportingXlsx] = useState(false);
   const [xlsxError, setXlsxError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setCsvDelimiter(sourceDelimiter || ',');
+  }, [sourceDelimiter]);
 
   const activeStepCount = useMemo(
     () => steps.filter((s) => s.enabled !== false).length,

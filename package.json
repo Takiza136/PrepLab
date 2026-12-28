@@ -1,6 +1,6 @@
 {
   "name": "preplab",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "description": "100% client-side Dataset X-Ray & Preprocessing Studio (CSV/TSV/XLSX) with anomaly highlighting, IQR outlier detection, undoable pipeline recipes, IndexedDB history, and Python pandas code generation.",

@@ -39,6 +39,9 @@ import { HistoryDrawer } from './components/HistoryDrawer.tsx';
 
 type WorkspaceTab = 'profiler' | 'xray' | 'pipeline' | 'export';
 
+const MAX_HISTORY_ROWS = 50_000;
+const MAX_HISTORY_BYTES = 15 * 1024 * 1024;
+
 function makeStepId(): string {
   return `step-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
 }
@@ -100,6 +103,7 @@ export function App() {
   // Auto-save active dataset & pipeline steps locally to IndexedDB (debounced)
   useEffect(() => {
     if (!dataset || !rawProfile || !pipelineResult) return;
+    if (rawProfile.rowCount > MAX_HISTORY_ROWS || dataset.fileSize > MAX_HISTORY_BYTES) return;
     const timer = window.setTimeout(() => {
       const record: StoredSessionRecord = {
         id: dataset.id,
