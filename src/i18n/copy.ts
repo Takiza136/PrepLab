@@ -67,6 +67,8 @@ export interface CopyDictionary {
     kpis: {
       rows: string;
       columns: string;
+      cellsUnit: string;
+      rowsUnit: string;
       missing: string;
       outliers: string;
       zeroNeg: string;
@@ -430,6 +432,8 @@ export const COPY: Record<Lang, CopyDictionary> = {
       kpis: {
         rows: 'Rows',
         columns: 'Columns',
+        cellsUnit: 'cells',
+        rowsUnit: 'rows',
         missing: 'Missing cells',
         outliers: 'IQR 1.5x outliers',
         zeroNeg: 'Zeros / Negatives',
@@ -545,9 +549,9 @@ export const COPY: Record<Lang, CopyDictionary> = {
       pagination: {
         showing: (from, to, filtered, total) =>
           filtered === total
-            ? `Showing ${from}–${to} of ${total.toLocaleString()} rows`
-            : `Showing ${from}–${to} of ${filtered.toLocaleString()} matching (${total.toLocaleString()} total)`,
-        pageOf: (page, totalPages) => `Page ${page} / ${totalPages}`,
+            ? `Showing ${from.toLocaleString()}–${to.toLocaleString()} of ${total.toLocaleString()} rows`
+            : `Showing ${from.toLocaleString()}–${to.toLocaleString()} of ${filtered.toLocaleString()} matching (${total.toLocaleString()} total)`,
+        pageOf: (page, totalPages) => `Page ${page.toLocaleString()} / ${totalPages.toLocaleString()}`,
         prev: 'Prev',
         next: 'Next',
       },
@@ -641,8 +645,8 @@ export const COPY: Record<Lang, CopyDictionary> = {
         onehot: 'One-Hot Encoding (0/1 columns)',
       },
       suggestionLabels: {
-        dropDuplicates: (count) => `Drop ${count} duplicate rows`,
-        trimWhitespace: (count) => `Trim whitespace (${count} cells)`,
+        dropDuplicates: (count) => `Drop ${count.toLocaleString()} duplicate rows`,
+        trimWhitespace: (count) => `Trim whitespace (${count.toLocaleString()} cells)`,
         parseCurrency: (col) => `Parse currency in ${col}`,
         standardizeDate: (col) => `Standardize dates in ${col}`,
         normalizePhone: (col) => `Normalize ID phones in ${col}`,
@@ -722,7 +726,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
     },
     footer: {
       localNote: 'PrepLab runs 100% client-side. No rows leave your device.',
-      prNote: 'Week 4 · Open-Source Data Studio',
+      prNote: 'PrepLab v1.0 · Open-Source Data Studio',
     },
   },
   id: {
@@ -809,6 +813,8 @@ export const COPY: Record<Lang, CopyDictionary> = {
       kpis: {
         rows: 'Baris',
         columns: 'Kolom',
+        cellsUnit: 'sel',
+        rowsUnit: 'baris',
         missing: 'Sel kosong',
         outliers: 'Outlier IQR 1.5x',
         zeroNeg: 'Nilai 0 / Negatif',
@@ -924,9 +930,9 @@ export const COPY: Record<Lang, CopyDictionary> = {
       pagination: {
         showing: (from, to, filtered, total) =>
           filtered === total
-            ? `Menampilkan ${from}–${to} dari ${total.toLocaleString()} baris`
-            : `Menampilkan ${from}–${to} dari ${filtered.toLocaleString()} cocok (${total.toLocaleString()} total)`,
-        pageOf: (page, totalPages) => `Hal ${page} / ${totalPages}`,
+            ? `Menampilkan ${from.toLocaleString()}–${to.toLocaleString()} dari ${total.toLocaleString()} baris`
+            : `Menampilkan ${from.toLocaleString()}–${to.toLocaleString()} dari ${filtered.toLocaleString()} cocok (${total.toLocaleString()} total)`,
+        pageOf: (page, totalPages) => `Hal ${page.toLocaleString()} / ${totalPages.toLocaleString()}`,
         prev: 'Sebelumnya',
         next: 'Berikutnya',
       },
@@ -1020,8 +1026,8 @@ export const COPY: Record<Lang, CopyDictionary> = {
         onehot: 'One-Hot Encoding (kolom 0/1)',
       },
       suggestionLabels: {
-        dropDuplicates: (count) => `Hapus ${count} baris duplikat`,
-        trimWhitespace: (count) => `Rapikan spasi (${count} sel)`,
+        dropDuplicates: (count) => `Hapus ${count.toLocaleString()} baris duplikat`,
+        trimWhitespace: (count) => `Rapikan spasi (${count.toLocaleString()} sel)`,
         parseCurrency: (col) => `Ubah mata uang di ${col}`,
         standardizeDate: (col) => `Standarkan tanggal di ${col}`,
         normalizePhone: (col) => `Normalisasi HP ID di ${col}`,
@@ -1099,7 +1105,7 @@ export const COPY: Record<Lang, CopyDictionary> = {
     },
     footer: {
       localNote: 'PrepLab berjalan 100% di browser. Tidak ada data yang dikirim ke server.',
-      prNote: 'Minggu 4 · Open-Source Data Studio',
+      prNote: 'PrepLab v1.0 · Open-Source Data Studio',
     },
   },
 };

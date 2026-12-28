@@ -43,3 +43,17 @@ test('stringifyCsv round-trips RFC-4180 cells with optional UTF-8 BOM', () => {
   assert.deepEqual(reparsed.columns, cols);
   assert.deepEqual(reparsed.rows, rows);
 });
+
+test('stringifyCsv preserves Indonesian semicolon delimiter with UTF-8 BOM cleanly', () => {
+  const cols = ['Produk', 'Kota', 'Harga'];
+  const rows = [
+    ['Kopi; Robusta', 'Pekanbaru', '45000'],
+    ['Teh Hijau', 'Padang', '22000'],
+  ];
+  const out = stringifyCsv(cols, rows, { delimiter: ';', bom: true });
+  assert.ok(out.startsWith('\uFEFF'));
+  const reparsed = parseCsv(out);
+  assert.equal(reparsed.delimiter, ';');
+  assert.deepEqual(reparsed.columns, cols);
+  assert.deepEqual(reparsed.rows, rows);
+});

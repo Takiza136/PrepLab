@@ -299,7 +299,7 @@ function ColumnCard({ col, rowCount, t, onInspectColumn }: ColumnCardProps) {
           {col.missingCount > 0 && (
             <IssueChip
               label={t.profiler.card.missing}
-              value={`${col.missingCount} (${col.missingPercent}%)`}
+              value={`${col.missingCount.toLocaleString()} (${col.missingPercent}%)`}
               tone="rose"
               title={t.profiler.card.inspectInGrid}
               onClick={onInspectColumn ? () => onInspectColumn(col.index, 'missing') : undefined}
@@ -308,7 +308,7 @@ function ColumnCard({ col, rowCount, t, onInspectColumn }: ColumnCardProps) {
           {col.outlierCount > 0 && (
             <IssueChip
               label={t.profiler.card.outliers}
-              value={String(col.outlierCount)}
+              value={col.outlierCount.toLocaleString()}
               tone="violet"
               title={t.profiler.card.inspectInGrid}
               onClick={onInspectColumn ? () => onInspectColumn(col.index, 'outlier') : undefined}
@@ -317,7 +317,7 @@ function ColumnCard({ col, rowCount, t, onInspectColumn }: ColumnCardProps) {
           {col.zeroCount > 0 && (
             <IssueChip
               label={t.profiler.card.zeros}
-              value={String(col.zeroCount)}
+              value={col.zeroCount.toLocaleString()}
               tone="amber"
               title={t.profiler.card.inspectInGrid}
               onClick={onInspectColumn ? () => onInspectColumn(col.index, 'zeroNeg') : undefined}
@@ -326,7 +326,7 @@ function ColumnCard({ col, rowCount, t, onInspectColumn }: ColumnCardProps) {
           {col.negativeCount > 0 && (
             <IssueChip
               label={t.profiler.card.negatives}
-              value={String(col.negativeCount)}
+              value={col.negativeCount.toLocaleString()}
               tone="amber"
               title={t.profiler.card.inspectInGrid}
               onClick={onInspectColumn ? () => onInspectColumn(col.index, 'zeroNeg') : undefined}
@@ -335,7 +335,7 @@ function ColumnCard({ col, rowCount, t, onInspectColumn }: ColumnCardProps) {
           {col.typeMismatchCount > 0 && (
             <IssueChip
               label={t.profiler.card.mismatch}
-              value={String(col.typeMismatchCount)}
+              value={col.typeMismatchCount.toLocaleString()}
               tone="orange"
               title={t.profiler.card.inspectInGrid}
               onClick={onInspectColumn ? () => onInspectColumn(col.index, 'mismatch') : undefined}
@@ -344,14 +344,14 @@ function ColumnCard({ col, rowCount, t, onInspectColumn }: ColumnCardProps) {
           {col.whitespaceCount > 0 && (
             <IssueChip
               label={t.profiler.card.whitespace}
-              value={String(col.whitespaceCount)}
+              value={col.whitespaceCount.toLocaleString()}
               tone="neutral"
             />
           )}
           {col.formattedNumericCount > 0 && (
             <IssueChip
               label={t.profiler.card.formattedCurrency}
-              value={String(col.formattedNumericCount)}
+              value={col.formattedNumericCount.toLocaleString()}
               tone="teal"
             />
           )}
@@ -539,7 +539,7 @@ function TopValuesBlock({
                   {entry.value}
                 </span>
                 <span className="shrink-0 font-mono text-[11px] text-[var(--text-muted)] tabular-nums">
-                  {entry.count} ({share}%)
+                  {entry.count.toLocaleString()} ({share}%)
                 </span>
               </div>
               <div className="h-1 w-full overflow-hidden rounded-full bg-[var(--bg-subtle)]">

@@ -307,25 +307,25 @@ export function HealthSummary({
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:col-span-7">
           <KpiTile
             label={`${t.summary.kpis.rows} × ${t.summary.kpis.columns}`}
-            value={`${profile.rowCount.toLocaleString()} × ${profile.colCount}`}
-            sub={`${profile.totalCells.toLocaleString()} cells`}
+            value={`${profile.rowCount.toLocaleString()} × ${profile.colCount.toLocaleString()}`}
+            sub={`${profile.totalCells.toLocaleString()} ${t.summary.kpis.cellsUnit}`}
           />
           <KpiTile
             label={t.summary.kpis.missing}
             value={profile.totals.missing.toLocaleString()}
-            sub={`${profile.totals.rowsWithMissing} rows`}
+            sub={`${profile.totals.rowsWithMissing.toLocaleString()} ${t.summary.kpis.rowsUnit}`}
             dotClass={profile.totals.missing > 0 ? 'bg-rose-500' : 'bg-emerald-500'}
           />
           <KpiTile
             label={t.summary.kpis.outliers}
             value={profile.totals.outliers.toLocaleString()}
-            sub={`${profile.totals.rowsWithOutliers} rows`}
+            sub={`${profile.totals.rowsWithOutliers.toLocaleString()} ${t.summary.kpis.rowsUnit}`}
             dotClass={profile.totals.outliers > 0 ? 'bg-violet-500' : 'bg-emerald-500'}
           />
           <KpiTile
             label={t.summary.kpis.zeroNeg}
-            value={`${profile.totals.zeros} / ${profile.totals.negatives}`}
-            sub={`${profile.totals.rowsWithZerosOrNegatives} rows`}
+            value={`${profile.totals.zeros.toLocaleString()} / ${profile.totals.negatives.toLocaleString()}`}
+            sub={`${profile.totals.rowsWithZerosOrNegatives.toLocaleString()} ${t.summary.kpis.rowsUnit}`}
             dotClass={zeroNegTotal > 0 ? 'bg-amber-500' : 'bg-emerald-500'}
           />
           <KpiTile
@@ -341,7 +341,7 @@ export function HealthSummary({
           <KpiTile
             label={t.summary.kpis.problemRows}
             value={`${problemRowPct}%`}
-            sub={`${profile.totals.problematicRows} / ${profile.rowCount}`}
+            sub={`${profile.totals.problematicRows.toLocaleString()} / ${profile.rowCount.toLocaleString()}`}
             dotClass={profile.totals.problematicRows > 0 ? 'bg-orange-500' : 'bg-emerald-500'}
           />
         </div>

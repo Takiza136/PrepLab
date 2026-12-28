@@ -55,3 +55,15 @@ test('generateAuditMarkdown supports bilingual EN and ID reports', () => {
   assert.match(mdEn, /Before vs After Summary/);
   assert.match(mdId, /Ringkasan Sebelum vs Sesudah/);
 });
+
+test('generatePandasScript handles zero active steps cleanly', () => {
+  const py = generatePandasScript({
+    fileName: 'raw_survey.csv',
+    delimiter: ',',
+    steps: [{ id: '1', type: 'drop_duplicates', enabled: false, params: {} }],
+  });
+
+  assert.match(py, /import pandas as pd/);
+  assert.match(py, /raw_survey\.csv/);
+  assert.doesNotMatch(py, /drop_duplicates/);
+});
